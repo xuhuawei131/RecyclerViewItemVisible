@@ -1,5 +1,7 @@
+
+
 # RecyclerViewItemVisible
-监听listview以及Recyclerview滚动时候 item显示与不显示。
+监听listview以及RecyclerView滚动时候 item显示与不显示。
 
 
 
