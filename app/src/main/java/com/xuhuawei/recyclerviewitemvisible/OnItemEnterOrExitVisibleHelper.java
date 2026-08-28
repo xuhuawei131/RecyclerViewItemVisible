@@ -21,14 +21,14 @@ public  class OnItemEnterOrExitVisibleHelper {
         public  void onSelectExitPosition(int postion);
     }
 
-    private void dealScrollEvent(int firstVisible, int lastVisible) {
+    private void dealScrollEvent(int firstVisible, int lastVisible, int totalItemCount) {
         int visibleItemCount = lastVisible - firstVisible;
         if (visibleItemCount > 0) {
             if (lastStart == -1) {
                 lastStart = firstVisible;
                 lastEnd = lastVisible;
                 for (int i = lastStart; i < lastEnd + 1; i++) {
-                    if (listener!=null){
+                    if (i < totalItemCount && listener!=null){
                         listener.onSelectEnterPosition(i);
                     }
 
@@ -37,13 +37,13 @@ public  class OnItemEnterOrExitVisibleHelper {
                 if (firstVisible != lastStart) {
                     if (firstVisible > lastStart) {//向上滑动
                         for (int i = lastStart; i < firstVisible; i++) {
-                            if (listener!=null){
+                            if (i < totalItemCount && listener!=null){
                                 listener.onSelectExitPosition(i);
                             }
                         }
                     } else {//向下滑动
                         for (int i = firstVisible; i < lastStart; i++) {
-                            if (listener!=null){
+                            if (i < totalItemCount && listener!=null){
                                 listener.onSelectEnterPosition(i);
                             }
                         }
@@ -54,14 +54,14 @@ public  class OnItemEnterOrExitVisibleHelper {
                 if (lastVisible != lastEnd) {
                     if (lastVisible > lastEnd) {//向上滑动
                         for (int i = lastEnd; i < lastVisible; i++) {
-                            if (listener!=null){
+                            if (i + 1 < totalItemCount && listener!=null){
                                 listener.onSelectEnterPosition(i + 1);
                             }
 
                         }
                     } else {//向下滑动
                         for (int i = lastVisible; i < lastEnd; i++) {
-                            if (listener!=null){
+                            if (i + 1 < totalItemCount && listener!=null){
                                 listener.onSelectExitPosition(i + 1);
                             }
                         }
@@ -97,7 +97,7 @@ public  class OnItemEnterOrExitVisibleHelper {
         public void onScroll(AbsListView view, int firstVisibleItem, int paramVisibleItemCount, int totalItemCount) {
             int firstVisible = view.getFirstVisiblePosition();
             int lastVisible = view.getLastVisiblePosition();
-            dealScrollEvent(firstVisible, lastVisible);
+            dealScrollEvent(firstVisible, lastVisible, totalItemCount);
         }
     };
 
@@ -112,6 +112,7 @@ public  class OnItemEnterOrExitVisibleHelper {
         public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
             super.onScrolled(recyclerView, dx, dy);
            LinearLayoutManager layoutManager= (LinearLayoutManager) recyclerView.getLayoutManager();
+           int totalItemCount = recyclerView.getAdapter() == null ? 0 : recyclerView.getAdapter().getItemCount();
            if (layoutManager!=null){
                int firstVisible = layoutManager.findFirstVisibleItemPosition();
                int lastVisible = layoutManager.findLastVisibleItemPosition();
@@ -121,7 +122,7 @@ public  class OnItemEnterOrExitVisibleHelper {
                    visibleItemCount = 0;
                }
                if (visibleItemCount != 0) {
-                   dealScrollEvent(firstVisible, lastVisible);
+                   dealScrollEvent(firstVisible, lastVisible, totalItemCount);
                }
            }
         }
